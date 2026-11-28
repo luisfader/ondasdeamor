@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ondas de amor · Волны любви · Onde d'amore</title>
+<meta name="description" content="Página oficial de la novela Ondas de amor de Roberto Fader: las novelas en ruso, español e italiano y su música.">
+<meta name="theme-color" content="#0b0820">
+<meta property="og:title" content="Ondas de amor · Волны любви · Onde d'amore">
+<meta property="og:description" content="Una historia de amor que se volvió música. Novelas y banda sonora.">
+<meta property="og:image" content="img/bg/es.jpg">
+<link rel="icon" href="img/app/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/app/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@300;400;500;600;700&family=Marck+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div id="bgimg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="top" id="top">
+  <a class="brand" href="#" data-home><img src="img/app/icon-192.png" alt=""><span data-t="brand"></span></a>
+  <nav class="menu" id="menu">
+    <a href="#historia" data-t="navStory"></a>
+    <a href="#novelas" data-t="navNovels"></a>
+    <a href="#musica" data-t="navMusic"></a>
+    <a href="#personajes" data-t="navChars"></a>
+    <a href="#galeria" data-t="navGallery"></a>
+  </nav>
+  <div class="langs" id="langs" role="group" aria-label="Idioma">
+    <button data-lang="ru">RU</button><button data-lang="es">ES</button><button data-lang="it">IT</button>
+  </div>
+  <button class="burger" id="burger" aria-label="Menú"><span></span><span></span></button>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="hero-inner">
+      <p class="eyebrow" data-t="heroEyebrow"></p>
+      <h1 class="title" id="heroTitle"></h1>
+      <p class="byline" id="heroBy"></p>
+      <p class="tagline" data-t="heroTag"></p>
+      <div class="cta">
+        <a class="btn primary" href="#novelas" data-t="ctaRead"></a>
+        <button class="btn ghost" id="heroPlay"><span class="ico-play"></span><span data-t="ctaListen"></span></button>
+      </div>
+    </div>
+    <div class="scroll-hint" aria-hidden="true"><span></span></div>
+  </section>
+
+  <section class="story reveal" id="historia">
+    <div class="wrap narrow">
+      <p class="kicker" data-t="storyKicker"></p>
+      <h2 class="h2" data-t="storyTitle"></h2>
+      <div class="story-text" id="storyText"></div>
+      <blockquote class="quote" id="storyQuote"></blockquote>
+      <div class="twins" id="twins"></div>
+    </div>
+  </section>
+
+  <section class="novels" id="novelas">
+    <div class="wrap">
+      <p class="kicker reveal" data-t="novelsKicker"></p>
+      <h2 class="h2 reveal" data-t="novelsTitle"></h2>
+      <div class="shelf" id="shelf"></div>
+    </div>
+  </section>
+
+  <section class="music" id="musica">
+    <div class="wrap">
+      <p class="kicker reveal" data-t="musicKicker"></p>
+      <h2 class="h2 reveal" data-t="musicTitle"></h2>
+      <p class="lead reveal" data-t="musicLead"></p>
+      <div class="discs reveal" id="discs"></div>
+      <div class="stage-wrap reveal">
+        <div class="stage" id="stage">
+          <canvas id="stageCanvas"></canvas>
+          <div class="stage-ui">
+            <div class="stage-top">
+              <span class="fx-name" id="fxName"></span>
+              <div class="stage-btns">
+                <button class="chip" id="fxNext" data-t="fxChange"></button>
+                <button class="chip" id="lyricsBtn" data-t="lyrics"></button>
+                <button class="chip icon" id="immersive" aria-label="Pantalla completa">⤢</button>
+              </div>
+            </div>
+            <div class="lyrics" id="lyrics"><div class="lyrics-inner" id="lyricsInner"></div></div>
+            <div class="stage-bottom">
+              <div class="now">
+                <div class="now-t" id="nowT"></div>
+                <div class="now-s" id="nowS"></div>
+              </div>
+              <div class="controls">
+                <button class="ctl" id="prevBtn" aria-label="Anterior">⏮</button>
+                <button class="ctl big" id="playBtn" aria-label="Reproducir"><span class="ico-play"></span></button>
+                <button class="ctl" id="nextBtn" aria-label="Siguiente">⏭</button>
+              </div>
+              <div class="bar" id="bar"><div class="bar-fill" id="barFill"></div><div class="bar-time"><span id="tCur">0:00</span><span id="tDur">0:00</span></div></div>
+            </div>
+          </div>
+        </div>
+        <ol class="tracklist" id="tracklist"></ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="chars" id="personajes">
+    <div class="wrap">
+      <p class="kicker reveal" data-t="charsKicker"></p>
+      <h2 class="h2 reveal" data-t="charsTitle"></h2>
+      <div class="char-grid" id="charGrid"></div>
+    </div>
+  </section>
+
+  <section class="gallery" id="galeria">
+    <div class="wrap">
+      <p class="kicker reveal" data-t="galKicker"></p>
+      <h2 class="h2 reveal" data-t="galTitle"></h2>
+      <div class="masonry" id="masonry"></div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot-title" id="footTitle"></div>
+      <p class="foot-p" data-t="footP"></p>
+      <div class="foot-links">
+        <a class="btn ghost" href="https://luisfader.github.io/litmir/" target="_blank" rel="noopener" data-t="footLit"></a>
+        <a class="btn ghost" id="footMusic" href="https://luisfader.github.io/luisfadermusica/" target="_blank" rel="noopener" data-t="footMusic"></a>
+        <a class="btn primary" href="https://boosty.to/fader26/donate" target="_blank" rel="noopener" data-t="footDonate"></a>
+      </div>
+      <p class="copy">© 2026 Robert Fader · Luis Fader</p>
+    </div>
+  </footer>
+</main>
+
+<!-- Ficha de la novela -->
+<div class="modal" id="bookModal" hidden>
+  <div class="modal-back" data-close></div>
+  <article class="book" id="book"></article>
+</div>
+
+<!-- Lector -->
+<div class="reader" id="reader" hidden>
+  <div class="reader-top">
+    <button class="r-btn" id="rClose" aria-label="Cerrar">✕</button>
+    <div class="r-title"><div id="rBook"></div><div id="rChap"></div></div>
+    <div class="r-tools">
+      <button class="r-btn" id="rSmaller" aria-label="A-">A−</button>
+      <button class="r-btn" id="rBigger" aria-label="A+">A+</button>
+      <button class="r-btn" id="rTheme" aria-label="Tema"><svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 1.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+      <button class="r-btn" id="rToc" aria-label="Índice">☰</button>
+    </div>
+    <div class="r-progress"><div id="rProg"></div></div>
+  </div>
+  <div class="reader-scroll" id="rScroll">
+    <div class="r-song" id="rSong" hidden></div>
+    <article class="r-body" id="rBody"></article>
+    <nav class="r-nav" id="rNav"></nav>
+  </div>
+  <aside class="r-toc" id="rTocPanel" hidden></aside>
+</div>
+
+<!-- Visor de imágenes -->
+<div class="lightbox" id="lightbox" hidden><img id="lbImg" alt=""><button class="r-btn lb-x" data-close>✕</button></div>
+
+<!-- Mini reproductor -->
+<div class="mini" id="mini" hidden>
+  <img id="miniCover" alt="">
+  <div class="mini-info"><div id="miniT"></div><div id="miniS"></div></div>
+  <button class="ctl" id="miniPlay" aria-label="Reproducir"><span class="ico-play"></span></button>
+  <button class="ctl" id="miniNext" aria-label="Siguiente">⏭</button>
+  <button class="ctl" id="miniGo" aria-label="Ir a la música">♫</button>
+  <div class="mini-bar"><div id="miniFill"></div></div>
+</div>
+
+<audio id="audio" preload="none" crossorigin="anonymous"></audio>
+<script src="js/data.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
