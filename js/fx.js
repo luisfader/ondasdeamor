@@ -403,6 +403,110 @@ E.fireflies = (w, h) => {
   };
 };
 
+/* 13 · Máscara del dulce engaño: espejo de camerino con el rostro de Natalia */
+const MASK_IMG = new Image(); let maskReq = false;
+function maskPath(ctx, s){
+  // antifaz veneciano: contorno exterior + dos ojos (relleno evenodd)
+  ctx.beginPath();
+  ctx.moveTo(-s, -s*.05);
+  ctx.bezierCurveTo(-s*.95, -s*.55, -s*.4, -s*.5, 0, -s*.22);
+  ctx.bezierCurveTo(s*.4, -s*.5, s*.95, -s*.55, s, -s*.05);
+  ctx.bezierCurveTo(s*.92, s*.35, s*.45, s*.42, s*.12, s*.18);
+  ctx.quadraticCurveTo(0, s*.08, -s*.12, s*.18);
+  ctx.bezierCurveTo(-s*.45, s*.42, -s*.92, s*.35, -s, -s*.05);
+  ctx.closePath();
+  for (const d of [-1, 1]){ ctx.moveTo(d*s*.16, -s*.02); ctx.bezierCurveTo(d*s*.25, -s*.22, d*s*.62, -s*.2, d*s*.7, -s*.02); ctx.bezierCurveTo(d*s*.6, s*.12, d*s*.26, s*.12, d*s*.16, -s*.02); }
+}
+function drawMask(ctx, x, y, s, rot, a, glowK){
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
+  ctx.shadowColor = `rgba(255,200,120,${.5*glowK})`; ctx.shadowBlur = 24*glowK;
+  maskPath(ctx, s);
+  const g = ctx.createLinearGradient(-s, -s*.5, s, s*.4); g.addColorStop(0, `rgba(255,250,240,${a})`); g.addColorStop(.5, `rgba(240,225,205,${a})`); g.addColorStop(1, `rgba(255,245,230,${a})`);
+  ctx.fillStyle = g; ctx.fill("evenodd"); ctx.shadowBlur = 0;
+  ctx.lineWidth = Math.max(1.2, s*.035); ctx.strokeStyle = `rgba(232,186,96,${a})`; ctx.stroke();
+  // filigrana y notas
+  ctx.strokeStyle = `rgba(200,150,70,${a*.8})`; ctx.lineWidth = Math.max(.8, s*.015);
+  for (const d of [-1, 1]){ ctx.beginPath(); ctx.moveTo(d*s*.78, s*.05); ctx.bezierCurveTo(d*s*.9, s*.25, d*s*.55, s*.3, d*s*.6, s*.12); ctx.stroke(); }
+  ctx.fillStyle = `rgba(90,60,40,${a*.75})`; ctx.font = `${Math.max(8, s*.16)}px serif`; ctx.textAlign = "center";
+  ctx.fillText("♪", -s*.42, -s*.27); ctx.fillText("♫", s*.45, -s*.26); ctx.fillText("♪", s*.8, s*.18);
+  // joyas
+  [[-.86, -.22, [230,60,120]], [-.74, -.3, [40,200,190]], [-.8, -.12, [170,110,220]]].forEach(([jx, jy, c]) => { ctx.fillStyle = rgba(c, a); ctx.beginPath(); ctx.arc(jx*s, jy*s, s*.055, 0, TAU); ctx.fill(); });
+  ctx.restore();
+}
+E.mask = (w, h) => {
+  if (!maskReq){ maskReq = true; MASK_IMG.src = "img/fx/natalia-mask.jpg"; }
+  let dust = [], notes = [], ghosts = [], warp = 0;
+  const init = () => {
+    dust = Array.from({length: Math.round(w*h/5000)}, () => ({x: Math.random()*w, y: Math.random()*h, v: rnd(10, 35), r: rnd(.6, 2), p: Math.random()*TAU}));
+    ghosts = Array.from({length: 5}, (_, i) => ({ang: i/5*TAU, rad: rnd(.36, .46), s: rnd(.07, .11), sp: rnd(.08, .16)*(i % 2 ? 1 : -1), rot: rnd(-.4, .4)}));
+  };
+  init();
+  return {
+    resize(W, H){ w = W; h = H; init(); },
+    draw(ctx, t, dt, a){
+      // terciopelo y telón
+      ctx.fillStyle = vgrad(ctx, h, [[0,"#14030c"],[.5,"#3a0a1e"],[1,"#10030a"]]); ctx.fillRect(0,0,w,h);
+      glow(ctx, w/2, h*.45, Math.min(w, h)*.75, [255,170,90], .12 + a.bass*.1);
+      const cw = w*.16;
+      for (const side of [0, 1]){
+        for (let i = 0; i < 9; i++){
+          const fx = side ? w - cw + i*cw/9 : i*cw/9, sway = Math.sin(t*.8 + i*.7)*3*(1 + a.mid*2);
+          const g = ctx.createLinearGradient(fx, 0, fx + cw/9, 0); g.addColorStop(0, "#4a0716"); g.addColorStop(.5, "#9b1530"); g.addColorStop(1, "#3a0512");
+          ctx.fillStyle = g; ctx.fillRect(fx + sway, 0, cw/9 + 1, h);
+        }
+      }
+      ctx.fillStyle = vgrad(ctx, h*.12, [[0,"#7a0f26"],[1,"#3a0512"]]); ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(w,0); ctx.lineTo(w, h*.07);
+      for (let x = w; x >= 0; x -= w/14) ctx.quadraticCurveTo(x - w/28, h*.13, x - w/14, h*.07); ctx.fill();
+      // espejo de camerino
+      const cx = w/2, cy = h*.46, ry = Math.min(h*.33, w*.3), rx = ry*.8;
+      ctx.save(); ctx.beginPath(); ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU); ctx.clip();
+      ctx.fillStyle = "#1a0d12"; ctx.fillRect(cx - rx, cy - ry, rx*2, ry*2);
+      if (a.beat) warp = 1; warp *= .93;
+      if (MASK_IMG.complete && MASK_IMG.naturalWidth){
+        const iw = MASK_IMG.naturalWidth, ih = MASK_IMG.naturalHeight, sc = Math.max(rx*2/iw, ry*2/ih)*1.05*(1 + a.bass*.04);
+        const dw = iw*sc, dh = ih*sc, dx = cx - dw*.6, dy = cy - dh*.5, slices = 36;
+        for (let i = 0; i < slices; i++){
+          const sy = ih*i/slices, sh = ih/slices + 1, off = Math.sin(i*.6 + t*9)*warp*rx*.12;
+          ctx.drawImage(MASK_IMG, 0, sy, iw, sh, dx + off, dy + sy*sc, dw, sh*sc + 1);
+        }
+        ctx.fillStyle = `rgba(255,200,150,${.06 + a.high*.1})`; ctx.fillRect(cx - rx, cy - ry, rx*2, ry*2);
+      } else drawMask(ctx, cx, cy, rx*.8, 0, 1, 1);
+      const sh = ctx.createLinearGradient(cx - rx, cy - ry, cx + rx, cy + ry); sh.addColorStop(.3, "rgba(255,255,255,0)"); sh.addColorStop(.45, `rgba(255,255,255,${.1 + warp*.2})`); sh.addColorStop(.6, "rgba(255,255,255,0)");
+      ctx.fillStyle = sh; ctx.fillRect(cx - rx, cy - ry, rx*2, ry*2);
+      const vg = ctx.createRadialGradient(cx, cy, ry*.55, cx, cy, ry*1.05); vg.addColorStop(0, "rgba(20,4,10,0)"); vg.addColorStop(1, "rgba(20,4,10,.75)"); ctx.fillStyle = vg; ctx.fillRect(cx - rx, cy - ry, rx*2, ry*2);
+      ctx.restore();
+      ctx.lineWidth = Math.max(6, ry*.07); ctx.strokeStyle = "#b8873a"; ctx.beginPath(); ctx.ellipse(cx, cy, rx + ctx.lineWidth/2, ry + ctx.lineWidth/2, 0, 0, TAU); ctx.stroke();
+      ctx.lineWidth = 1.5; ctx.strokeStyle = "#f3d58a"; ctx.beginPath(); ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, TAU); ctx.stroke();
+      // bombillas del camerino
+      const nb = 18;
+      ctx.globalCompositeOperation = "lighter";
+      for (let i = 0; i < nb; i++){
+        const an = i/nb*TAU, bx = cx + Math.cos(an)*(rx + ry*.16), by = cy + Math.sin(an)*(ry + ry*.16);
+        const fl = .55 + .45*Math.sin(t*6 + i*1.7)*(a.high > .2 ? 1 : .3) + (a.beat ? .4 : 0);
+        glow(ctx, bx, by, ry*.12*(.8 + a.bass*.6), [255,214,150], .45*fl);
+        ctx.fillStyle = `rgba(255,246,220,${.6 + .4*fl})`; ctx.beginPath(); ctx.arc(bx, by, Math.max(2.5, ry*.025), 0, TAU); ctx.fill();
+      }
+      ctx.globalCompositeOperation = "source-over";
+      // máscaras fantasma que giran alrededor
+      const sp = .4 + a.level*1.2;
+      for (const gm of ghosts){
+        gm.ang += gm.sp*dt*sp;
+        const gx = cx + Math.cos(gm.ang)*w*gm.rad, gy = cy + Math.sin(gm.ang)*h*gm.rad*.9;
+        if (Math.abs(gx - cx) < rx*1.15 && Math.abs(gy - cy) < ry*1.1) continue;
+        drawMask(ctx, gx, gy, Math.min(w, h)*gm.s*(1 + a.bass*.25), gm.rot + Math.sin(t*.7 + gm.ang)*.25, .32 + a.mid*.35, .6);
+      }
+      // polvo dorado y notas
+      ctx.globalCompositeOperation = "lighter";
+      for (const d of dust){ d.y += d.v*dt*sp; d.x += Math.sin(t + d.p)*.3; if (d.y > h){ d.y = -5; d.x = Math.random()*w; } const tw = .5 + .5*Math.sin(t*4 + d.p); ctx.fillStyle = `rgba(255,215,140,${(.3 + tw*.6)*(.6 + a.high)})`; ctx.fillRect(d.x, d.y, d.r, d.r); }
+      if (a.beat || Math.random() < .03) notes.push({x: cx + rnd(-rx, rx), y: cy + ry, v: rnd(25, 60), l: 1, c: Math.random() < .5 ? "♪" : "♫", s: rnd(14, 26)});
+      ctx.textAlign = "center";
+      for (const n of notes){ n.y -= n.v*dt*sp; n.x += Math.sin(t*2 + n.y*.03)*.6; n.l -= dt*.3; ctx.font = `${n.s}px serif`; ctx.fillStyle = `rgba(255,214,150,${n.l*.8})`; ctx.fillText(n.c, n.x, n.y); }
+      notes = notes.filter(n => n.l > 0);
+      ctx.globalCompositeOperation = "source-over";
+    }
+  };
+};
+
 /* Motor con fundidos */
 class Stage {
   constructor(canvas){
@@ -465,7 +569,7 @@ class Sky {
 }
 
 /* Paletas para teñir el cielo según el efecto */
-const TINTS = {waves: [TURQ, ROSE], rain: [[120,170,255],[160,220,255]], blackrain: [[255,60,150],[120,20,90]], storm: [[170,180,255],[255,255,255]], fog: [[170,120,230],[246,211,142]], dawn: [[255,200,120],[255,140,170]], stars: [[255,190,110],[140,200,255]], petals: [ROSE, [255,220,235]], moon: [[200,210,255],[255,255,255]], sea: [[255,180,120],[120,110,220]], aurora: [TURQ, [180,120,255]], mandala: [TURQ, ROSE], leaves: [[240,150,60],[255,210,120]], fireflies: [[200,255,140],[120,220,200]]};
+const TINTS = {waves: [TURQ, ROSE], rain: [[120,170,255],[160,220,255]], blackrain: [[255,60,150],[120,20,90]], storm: [[170,180,255],[255,255,255]], fog: [[170,120,230],[246,211,142]], dawn: [[255,200,120],[255,140,170]], stars: [[255,190,110],[140,200,255]], petals: [ROSE, [255,220,235]], moon: [[200,210,255],[255,255,255]], sea: [[255,180,120],[120,110,220]], aurora: [TURQ, [180,120,255]], mandala: [TURQ, ROSE], leaves: [[240,150,60],[255,210,120]], fireflies: [[200,255,140],[120,220,200]], mask: [[255,200,120],[220,50,90]]};
 
 window.FX = {Stage, Sky, names: Object.keys(E), TINTS};
 })();

@@ -31,7 +31,7 @@ const RULES = [
   [/нарисованн|мгновени|momenti/, "stars"],
   [/весна|primavera/, "dawn"],
   [/огн[яеи]|fuoco|fuego/, "fireflies"],
-  [/маск|maschera|máscara/, "fog"],
+  [/маск|maschera|máscara/, "mask"],
   [/одиночеств|solitud/, "moon"],
   [/боль|dolor/, "rain"],
   [/твоих нот|четыре руки/, "mandala"],
