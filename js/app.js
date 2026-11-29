@@ -28,7 +28,14 @@ const RULES = [
   [/quaderno|тетрад|ricordi|помнишь|te conozco|это не прощание/, "fireflies"],
   [/mi senti|слышишь|золотая нить|город без улыбок/, "aurora"],
   [/tocco|прикосновение|три ноты|due parole|звон/, "mandala"],
-  [/caricias|abrazos|bella con te|столько любви|я твоя|olvidar|ciao, amore|подарок|no pudo|танцуй/, "petals"]
+  [/нарисованн|мгновени|momenti/, "stars"],
+  [/весна|primavera/, "dawn"],
+  [/огн[яеи]|fuoco|fuego/, "fireflies"],
+  [/маск|maschera|máscara/, "fog"],
+  [/одиночеств|solitud/, "moon"],
+  [/боль|dolor/, "rain"],
+  [/твоих нот|четыре руки/, "mandala"],
+  [/caricias|abrazos|bella con te|столько любви|я твоя|olvidar|ciao, amore|подарок|no pudo|танцуй|одно сердце/, "petals"]
 ];
 const POOL = {A: ["petals","waves","stars","fireflies"], L: ["rain","moon","sea"], F: ["storm","mandala"], M: ["fog","aurora","fireflies"], E: ["dawn","sea","waves"]};
 function assignFx(list){
