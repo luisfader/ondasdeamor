@@ -26,7 +26,7 @@ window.I18N = {
     footP: "Романы Роберта Фадера и музыка Луиса Фадера. Читайте, слушайте и возвращайтесь в Синею.",
     footLit: "Все романы в ЛитФадер", footMusic: "Вся музыка", footDonate: "♥ Поддержать автора",
     langName: {ru: "русский", es: "испанский", it: "итальянский"},
-    fx: {waves: "Волны любви", rain: "Дождь", blackrain: "Дождь разлада", storm: "Гроза", fog: "Полумрак крепости", dawn: "Рассвет", stars: "Звёздное небо", petals: "Лепестки", moon: "Лунный свет", sea: "Море", aurora: "Северное сияние", mandala: "Розетка", leaves: "Осенние листья", fireflies: "Светлячки", mask: "Маска"},
+    fx: {waves: "Волны любви", rain: "Дождь", blackrain: "Дождь разлада", storm: "Гроза", fog: "Полумрак крепости", dawn: "Рассвет", stars: "Звёздное небо", petals: "Лепестки", moon: "Лунный свет", sea: "Море", aurora: "Северное сияние", mandala: "Розетка", leaves: "Осенние листья", fireflies: "Светлячки", mask: "Маска", sketch: "Нарисованный мираж"},
     musicSite: "#volny"
   },
   es: {
@@ -55,7 +55,7 @@ window.I18N = {
     footP: "Las novelas de Roberto Fader y la música de Luis Fader. Leé, escuchá y volvé a Sinea cuando quieras.",
     footLit: "Todas las novelas en LitFader", footMusic: "Toda la música", footDonate: "♥ Apoyar al autor",
     langName: {ru: "ruso", es: "español", it: "italiano"},
-    fx: {waves: "Ondas de amor", rain: "Lluvia", blackrain: "Lluvia de la discordia", storm: "Tormenta", fog: "Penumbra", dawn: "Amanecer", stars: "Cielo estrellado", petals: "Pétalos", moon: "Luz de luna", sea: "Mar", aurora: "Aurora", mandala: "Rosetón", leaves: "Hojas de otoño", fireflies: "Luciérnagas", mask: "La máscara"},
+    fx: {waves: "Ondas de amor", rain: "Lluvia", blackrain: "Lluvia de la discordia", storm: "Tormenta", fog: "Penumbra", dawn: "Amanecer", stars: "Cielo estrellado", petals: "Pétalos", moon: "Luz de luna", sea: "Mar", aurora: "Aurora", mandala: "Rosetón", leaves: "Hojas de otoño", fireflies: "Luciérnagas", mask: "La máscara", sketch: "Espejismo dibujado"},
     musicSite: "#ondas"
   },
   it: {
@@ -84,7 +84,7 @@ window.I18N = {
     footP: "I romanzi di Roberto Fader e la musica di Luis Fader. Leggi, ascolta e torna a Sinea quando vuoi.",
     footLit: "Tutti i romanzi su LitFader", footMusic: "Tutta la musica", footDonate: "♥ Sostieni l'autore",
     langName: {ru: "russo", es: "spagnolo", it: "italiano"},
-    fx: {waves: "Onde d'amore", rain: "Pioggia", blackrain: "Pioggia nera", storm: "Temporale", fog: "Penombra", dawn: "Alba", stars: "Cielo stellato", petals: "Petali", moon: "Chiaro di luna", sea: "Mare", aurora: "Aurora", mandala: "Rosone", leaves: "Foglie d'autunno", fireflies: "Lucciole", mask: "La maschera"},
+    fx: {waves: "Onde d'amore", rain: "Pioggia", blackrain: "Pioggia nera", storm: "Temporale", fog: "Penombra", dawn: "Alba", stars: "Cielo stellato", petals: "Petali", moon: "Chiaro di luna", sea: "Mare", aurora: "Aurora", mandala: "Rosone", leaves: "Foglie d'autunno", fireflies: "Lucciole", mask: "La maschera", sketch: "Miraggio disegnato"},
     musicSite: "#onde"
   }
 };

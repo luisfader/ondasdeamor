@@ -507,6 +507,78 @@ E.mask = (w, h) => {
   };
 };
 
+/* 14 · Espejismos dibujados: dibujo a lápiz que se traza solo y tiembla como un espejismo */
+E.sketch = (w, h) => {
+  let paper = document.createElement("canvas"), pc, strokes = [], cur = null, dust = [], fadeT = 0, seq = 0;
+  const PAPER = "#ddd4c5";
+  const mk = () => {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    paper.width = w*dpr; paper.height = h*dpr; pc = paper.getContext("2d"); pc.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pc.fillStyle = PAPER; pc.fillRect(0, 0, w, h);
+    pc.strokeStyle = "rgba(90,120,170,.18)"; pc.lineWidth = 1;
+    for (let y = h*.12; y < h; y += 26){ pc.beginPath(); pc.moveTo(0, y); pc.lineTo(w, y); pc.stroke(); }
+    pc.strokeStyle = "rgba(200,80,90,.25)"; pc.beginPath(); pc.moveTo(w*.08, 0); pc.lineTo(w*.08, h); pc.stroke();
+    strokes = []; cur = null;
+  };
+  // figuras: cada una es una lista de trazos (puntos normalizados)
+  const ell = (cx, cy, rx, ry, a0 = 0, a1 = TAU) => Array.from({length: 40}, (_, i) => { const a = a0 + (a1 - a0)*i/39; return [cx + Math.cos(a)*rx, cy + Math.sin(a)*ry]; });
+  const steam = (x, y) => Array.from({length: 30}, (_, i) => [x + Math.sin(i*.5)*.03, y - i*.012]);
+  const SHAPES = [
+    () => [ell(-.25, .25, .12, .035), ell(-.25, .25, .1, .1, 0, Math.PI), ell(-.12, .3, .04, .04, -1.3, 1.3), steam(-.27, .17), steam(-.22, .15)],
+    () => [ell(.25, .25, .12, .035), ell(.25, .25, .1, .1, 0, Math.PI), ell(.38, .3, .04, .04, -1.3, 1.3)],
+    () => [FOX.map(([x, y]) => [x*.26 + .05, y*.26 - .32]), ell(.005, -.33, .012, .012), ell(.095, -.33, .012, .012)],
+    () => { const p = []; for (let i = 0; i <= 50; i++){ const t = i/50*TAU; p.push([.016*16*Math.sin(t)**3, -.016*(13*Math.cos(t) - 5*Math.cos(2*t) - 2*Math.cos(3*t) - Math.cos(4*t)) - .05]); } return [p]; },
+    () => [[[-.55, .42], [.55, .42]], [[-.45, .42], [-.45, .75]], [[.45, .42], [.45, .75]]],
+    () => [[[-.7, -.6], [-.7, .1], [-.35, .1], [-.35, -.6], [-.7, -.6]], [[-.525, -.6], [-.525, .1]], [[-.7, -.25], [-.35, -.25]]],
+    () => { const p = []; let x = rnd(-.6, .2), y = rnd(-.5, .4); for (let i = 0; i < 60; i++){ x += Math.cos(i*.4 + seq)*.03; y += Math.sin(i*.33 + seq*1.3)*.025; p.push([x, y]); } return [p]; }
+  ];
+  const nextShape = () => { const s = SHAPES[seq++ % SHAPES.length](); for (const pts of s) strokes.push({pts, i: 0}); };
+  mk();
+  return {
+    resize(W, H){ w = W; h = H; mk(); },
+    draw(ctx, t, dt, a){
+      const R = Math.min(w, h)*.9, cx = w*.55, cy = h*.46, sp = (14 + a.level*60)*dt;
+      if (!cur){ if (!strokes.length) nextShape(); cur = strokes.shift(); }
+      // trazar con lápiz
+      pc.lineCap = "round"; pc.lineJoin = "round";
+      let n = Math.max(1, sp|0);
+      while (cur && n-- > 0){
+        const p = cur.pts;
+        if (cur.i >= p.length - 1){ cur = strokes.shift() || null; if (!cur) break; continue; }
+        const [x0, y0] = p[cur.i], [x1, y1] = p[cur.i + 1]; cur.i++;
+        for (let k = 0; k < 2; k++){
+          pc.strokeStyle = `rgba(40,38,48,${.35 + Math.random()*.35})`; pc.lineWidth = .8 + Math.random()*1.2;
+          pc.beginPath(); pc.moveTo(cx + x0*R + rnd(-1, 1), cy + y0*R + rnd(-1, 1)); pc.lineTo(cx + x1*R + rnd(-1, 1), cy + y1*R + rnd(-1, 1)); pc.stroke();
+        }
+      }
+      // el color se filtra al papel con el ritmo
+      if (a.beat){
+        const c = [[255,120,170],[255,200,90],[120,190,255],[120,220,180]][Math.random()*4|0], x = cx + rnd(-.6, .6)*R*.6, y = cy + rnd(-.4, .4)*R*.5, r = rnd(40, 110);
+        pc.globalCompositeOperation = "multiply"; const g = pc.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, rgba(c, .35)); g.addColorStop(1, rgba(c, 0)); pc.fillStyle = g; pc.fillRect(x - r, y - r, r*2, r*2); pc.globalCompositeOperation = "source-over";
+      }
+      // cada tanto el dibujo se desvanece como tiza y vuelve a empezar
+      fadeT += dt;
+      if (fadeT > 26){
+        pc.fillStyle = "rgba(221,212,197,.06)"; pc.fillRect(0, 0, w, h);
+        if (Math.random() < .6) dust.push({x: cx + rnd(-R*.5, R*.5), y: cy + rnd(-R*.3, R*.4), vy: rnd(10, 40), l: 1});
+        if (fadeT > 30){ fadeT = 0; mk(); }
+      }
+      // espejismo: el papel ondula en franjas horizontales
+      ctx.fillStyle = PAPER; ctx.fillRect(0, 0, w, h);
+      const sl = 48, amp = 1.5 + a.bass*9, sw = paper.width, sh = paper.height;
+      for (let i = 0; i < sl; i++){
+        const y = h*i/sl, hh = h/sl + 1, off = Math.sin(i*.45 + t*2.2)*amp;
+        ctx.drawImage(paper, 0, sh*i/sl, sw, sh/sl + 1, off, y, w, hh);
+      }
+      for (const d of dust){ d.y += d.vy*dt; d.l -= dt*.6; ctx.fillStyle = `rgba(250,248,240,${d.l})`; ctx.fillRect(d.x, d.y, 2, 2); }
+      dust = dust.filter(d => d.l > 0);
+      // punta del lápiz
+      if (cur && cur.pts[cur.i]){ const [px, py] = cur.pts[cur.i]; glow(ctx, cx + px*R, cy + py*R, 18 + a.high*20, [255,190,120], .5); }
+      const vg = ctx.createRadialGradient(w/2, h/2, Math.min(w, h)*.35, w/2, h/2, Math.max(w, h)*.75); vg.addColorStop(0, "rgba(30,20,40,0)"); vg.addColorStop(1, "rgba(30,20,40,.7)"); ctx.fillStyle = vg; ctx.fillRect(0, 0, w, h);
+    }
+  };
+};
+
 /* Motor con fundidos */
 class Stage {
   constructor(canvas){
@@ -569,7 +641,7 @@ class Sky {
 }
 
 /* Paletas para teñir el cielo según el efecto */
-const TINTS = {waves: [TURQ, ROSE], rain: [[120,170,255],[160,220,255]], blackrain: [[255,60,150],[120,20,90]], storm: [[170,180,255],[255,255,255]], fog: [[170,120,230],[246,211,142]], dawn: [[255,200,120],[255,140,170]], stars: [[255,190,110],[140,200,255]], petals: [ROSE, [255,220,235]], moon: [[200,210,255],[255,255,255]], sea: [[255,180,120],[120,110,220]], aurora: [TURQ, [180,120,255]], mandala: [TURQ, ROSE], leaves: [[240,150,60],[255,210,120]], fireflies: [[200,255,140],[120,220,200]], mask: [[255,200,120],[220,50,90]]};
+const TINTS = {waves: [TURQ, ROSE], rain: [[120,170,255],[160,220,255]], blackrain: [[255,60,150],[120,20,90]], storm: [[170,180,255],[255,255,255]], fog: [[170,120,230],[246,211,142]], dawn: [[255,200,120],[255,140,170]], stars: [[255,190,110],[140,200,255]], petals: [ROSE, [255,220,235]], moon: [[200,210,255],[255,255,255]], sea: [[255,180,120],[120,110,220]], aurora: [TURQ, [180,120,255]], mandala: [TURQ, ROSE], leaves: [[240,150,60],[255,210,120]], fireflies: [[200,255,140],[120,220,200]], mask: [[255,200,120],[220,50,90]], sketch: [[230,220,200],[255,150,190]]};
 
 window.FX = {Stage, Sky, names: Object.keys(E), TINTS};
 })();

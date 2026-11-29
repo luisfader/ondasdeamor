@@ -28,6 +28,8 @@ const RULES = [
   [/quaderno|тетрад|ricordi|помнишь|te conozco|это не прощание/, "fireflies"],
   [/mi senti|слышишь|золотая нить|город без улыбок/, "aurora"],
   [/tocco|прикосновение|три ноты|due parole|звон/, "mandala"],
+  [/нарисованные миражи|espejismos/, "sketch"],
+  [/^миражи$/, "aurora"],
   [/нарисованн|мгновени|momenti/, "stars"],
   [/весна|primavera/, "dawn"],
   [/огн[яеи]|fuoco|fuego/, "fireflies"],
