@@ -101,7 +101,6 @@ function loop(now){
     const sk = Math.min(1, scrollY/innerHeight);
     sky.draw(t, dt, A, sk);
     if (stageVisible || $("#stage").classList.contains("full")) stage.draw(t, dt, A);
-    if (cur && $("#stage").classList.contains("show-lyrics")) syncLyrics();
   }
   requestAnimationFrame(loop);
 }
@@ -168,31 +167,22 @@ $("#immersive").onclick = () => {
 document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement){ $("#stage").classList.remove("full"); if (!$("#reader").hidden || !$("#bookModal").hidden) return; document.body.classList.remove("locked"); } });
 function updateMini(){ $("#mini").hidden = !cur || (stageVisible && $("#reader").hidden); $("#miniPlay").classList.toggle("playing", !audio.paused); }
 
-/* Letras: avanzan en proporción al tiempo de la canción */
-let lyr = [], lyrIdx = -1;
+/* Letras: el oyente las desplaza a su ritmo */
 async function loadLyrics(t){
-  lyr = []; lyrIdx = -1; $("#lyricsInner").innerHTML = ""; $("#lyricsBtn").hidden = !t.ly;
+  $("#lyricsInner").innerHTML = ""; $("#lyrics").scrollTop = 0; $("#lyricsBtn").hidden = !t.ly;
   if (!t.ly){ $("#stage").classList.remove("show-lyrics"); return; }
   try {
     const txt = await (await fetch(t.ly)).text(); if (cur !== t) return;
     const lines = txt.replace(/\r/g, "").split("\n").map(s => s.trim());
     while (lines.length && !lines[lines.length - 1]) lines.pop();
-    let w = 0; lyr = lines.map(s => { const o = {s, w: s ? 1 + s.length/40 : .6, at: w}; w += o.w; return o; }); lyr.total = w;
-    $("#lyricsInner").innerHTML = lyr.map(o => o.s ? `<p>${esc(o.s)}</p>` : `<p class="gap"></p>`).join("");
+    while (lines.length && !lines[0]) lines.shift();
+    $("#lyricsInner").innerHTML = lines.map(s => s ? `<p>${esc(s)}</p>` : `<p class="gap"></p>`).join("");
+    $("#lyrics").scrollTop = 0;
     if (store.get("oa-lyrics", true)) $("#stage").classList.add("show-lyrics");
     $("#lyricsBtn").classList.toggle("on", $("#stage").classList.contains("show-lyrics"));
   } catch(e){ $("#lyricsBtn").hidden = true; }
 }
-function syncLyrics(){
-  if (!lyr.length || !audio.duration) return;
-  const start = audio.duration*.07, span = audio.duration*.86, pos = (audio.currentTime - start)/span*lyr.total;
-  let i = 0; for (let k = 0; k < lyr.length; k++) if (lyr[k].at <= pos) i = k;
-  while (i > 0 && !lyr[i].s) i--;
-  if (i === lyrIdx) return; lyrIdx = i;
-  const ps = $$("#lyricsInner p"); ps.forEach((p, k) => p.classList.toggle("cur", k === i));
-  const el = ps[i]; if (el) $("#lyricsInner").style.transform = `translateY(${-(el.offsetTop + el.offsetHeight/2)}px)`;
-}
-$("#lyricsBtn").onclick = () => { const on = $("#stage").classList.toggle("show-lyrics"); store.set("oa-lyrics", on); $("#lyricsBtn").classList.toggle("on", on); lyrIdx = -1; };
+$("#lyricsBtn").onclick = () => { const on = $("#stage").classList.toggle("show-lyrics"); store.set("oa-lyrics", on); $("#lyricsBtn").classList.toggle("on", on); };
 
 /* ---------- Pintar la página ---------- */
 function render(){

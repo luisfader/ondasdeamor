@@ -146,12 +146,14 @@ section{position:relative;padding:clamp(80px,12vw,150px) 0}
 .chip{font-size:12px;font-weight:600;letter-spacing:.06em;padding:7px 13px;border-radius:999px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px);transition:.3s}
 .chip:hover,.chip.on{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.5)}
 .chip.icon{font-size:16px;padding:4px 11px}
-.lyrics{flex:1;overflow:hidden;position:relative;margin:10px 0;mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 22%,#000 78%,transparent);opacity:0;transition:opacity .6s;pointer-events:none}
-.stage.show-lyrics .lyrics{opacity:1}
-.lyrics-inner{position:absolute;left:0;right:0;top:50%;text-align:center;transition:transform .9s cubic-bezier(.2,.7,.2,1)}
-.lyrics-inner p{margin:0;padding:.18em 1em;font-family:var(--serif);font-size:clamp(17px,2vw,26px);line-height:1.35;color:rgba(255,255,255,.42);text-shadow:0 2px 14px rgba(0,0,0,.85);transition:color .6s,transform .6s,text-shadow .6s}
-.lyrics-inner p.gap{height:.8em}
-.lyrics-inner p.cur{color:#fff;transform:scale(1.06);text-shadow:0 0 18px var(--accent),0 0 2px #fff}
+.lyrics{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;position:relative;margin:10px -6px;padding:0 6px;
+  mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 88%,transparent);
+  opacity:0;transition:opacity .6s;pointer-events:none;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.35) transparent;cursor:ns-resize}
+.lyrics::-webkit-scrollbar{width:5px}.lyrics::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
+.stage.show-lyrics .lyrics{opacity:1;pointer-events:auto}
+.lyrics-inner{text-align:center;padding:2.2em 0 3em}
+.lyrics-inner p{margin:0;padding:.16em 1em;font-family:var(--serif);font-size:clamp(17px,2vw,25px);line-height:1.38;color:rgba(255,255,255,.9);text-shadow:0 2px 14px rgba(0,0,0,.9),0 0 3px rgba(0,0,0,.6)}
+.lyrics-inner p.gap{height:.9em}
 .stage-bottom{margin-top:auto;background:linear-gradient(180deg,transparent,rgba(5,3,18,.75));margin:auto -18px -18px;padding:40px 22px 18px;display:grid;grid-template-columns:1fr auto;gap:10px 18px;align-items:end}
 .now-t{font-family:var(--serif);font-size:clamp(24px,3vw,38px);font-weight:600;line-height:1.05;text-shadow:0 2px 20px rgba(0,0,0,.6)}
 .now-s{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:17px}
@@ -182,7 +184,7 @@ section{position:relative;padding:clamp(80px,12vw,150px) 0}
 /* Inmersivo */
 .stage.full{position:fixed;inset:0;z-index:90;border-radius:0;aspect-ratio:auto;border:0}
 .stage.full .now-t{font-size:clamp(34px,5vw,64px)}
-.stage.full .lyrics-inner p{font-size:clamp(22px,3vw,40px)}
+.stage.full .lyrics-inner p{font-size:clamp(22px,2.8vw,36px)}
 
 /* Personajes */
 .char-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
