@@ -23,6 +23,7 @@ js/i18n.js        textos en ruso, español e italiano y personajes
 js/fx.js          los efectos visuales
 js/app.js         lector, reproductor, idiomas y rutas
 radio/            la radio (index.html, radio.css, radio.js)
+audio/audioroman/ audiorromán: un mp3 por capítulo (audio/audioroman/<slug>/01.mp3…)
 img/              portadas, fondos, personajes, galería e íconos
 ```
 
@@ -35,3 +36,7 @@ img/              portadas, fondos, personajes, galería e íconos
 ## Para actualizar
 
 `js/data.js` se arma a partir de `novels/catalog.json` de litmir y de `data.js` de luisfadermusica. Si se agrega una parte nueva o una canción, hay que sumarla a esos archivos y volver a generar `js/data.js` (o editarlo a mano: es una lista de novelas, discos y pistas por idioma). Cada pista puede llevar `fx` con el nombre de un efecto para fijarlo.
+
+## Audiorromán
+
+Los capítulos grabados van en `audio/audioroman/<slug>/NN.mp3` (normalizados a −16 LUFS) y se anotan en la novela de `js/data.js` con `"au": {"01.md": "audio/audioroman/<slug>/01.mp3"}`. El lector muestra entonces el botón «🎧 Слушать главу» (suena en el mini reproductor) y el índice marca el capítulo con 🎧. Primero: «Волны любви», capítulo 1 «Кафе в центре» (2026-12-07). El mismo capítulo suena en la emisora «Волны любви» de Radio Fader.
