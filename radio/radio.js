@@ -159,8 +159,6 @@ function rejoin(){
 
 function start(){
   started = true;
-  ensureCtx();
-  if (actx && actx.state === "suspended") actx.resume();
   document.body.classList.add("loading");
   const p = audio.play();
   if (p && p.catch) p.catch(() => document.body.classList.remove("loading"));
@@ -268,90 +266,8 @@ function slides(reset, lg){
   img.src = url;
 }
 
-/* Análisis del sonido y ondas */
-let actx = null, an = null, spec = new Uint8Array(128), synthetic = false, silentFor = 0;
-function ensureCtx(){
-  if (actx) return;
-  try {
-    actx = new (window.AudioContext || window.webkitAudioContext)();
-    const src = actx.createMediaElementSource(audio);
-    an = actx.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = .8;
-    src.connect(an); an.connect(actx.destination);
-  } catch(e){ an = null; synthetic = true; }
-}
-
-const W = $("#waves"), wc = W.getContext("2d"), R = $("#ring"), rc = R.getContext("2d");
-let lvl = 0, bass = 0, tPrev = performance.now();
-const css = n => getComputedStyle(document.body).getPropertyValue(n).trim();
-function size(){ const dpr = Math.min(2, devicePixelRatio || 1); W.width = innerWidth * dpr; W.height = innerHeight * dpr; wc.setTransform(dpr, 0, 0, dpr, 0, 0); }
-addEventListener("resize", size); size();
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function frame(now){
-  const dt = Math.min(.1, (now - tPrev) / 1000); tPrev = now;
-  const playing = !audio.paused && !audio.ended;
-  let b = 0, l = 0;
-  if (playing && an && !synthetic){
-    an.getByteFrequencyData(spec);
-    let sum = 0; for (let i = 0; i < 128; i++) sum += spec[i];
-    if (sum === 0 && audio.currentTime > 2){ silentFor += dt; if (silentFor > 2.5) synthetic = true; } else silentFor = 0;
-    for (let i = 1; i < 8; i++) b += spec[i]; b /= 7 * 255;
-    l = sum / (128 * 255);
-  } else if (playing){
-    const t = now / 1000; b = .35 + .25 * Math.pow(Math.max(0, Math.sin(t * 4.2)), 6) + .1 * Math.sin(t * 1.3);
-    l = .25 + .08 * Math.sin(t * 2.1);
-    for (let i = 0; i < 128; i++) spec[i] = 255 * Math.max(0, (.55 - i / 260) * (.6 + .4 * Math.sin(t * 3 + i * .45)) * (1 + b));
-  } else { spec.fill(0); }
-  bass += (b - bass) * .2; lvl += (l - lvl) * .08;
-  const a1 = css("--a1") || "#4ff3dc", a2 = css("--a2") || "#ff8fcf";
-
-  // Ondas de fondo
-  const w = innerWidth, h = innerHeight, t = now / 1000;
-  wc.clearRect(0, 0, w, h);
-  if (!reduce){
-    wc.globalCompositeOperation = "lighter";
-    for (let k = 0; k < 4; k++){
-      const amp = (14 + k * 6) * (0.6 + bass * 3.2 + lvl * 2);
-      const y0 = h * (.72 + k * .06), freq = .004 + k * .0013, sp = .5 + k * .22;
-      const g = wc.createLinearGradient(0, 0, w, 0);
-      g.addColorStop(0, k % 2 ? a2 : a1); g.addColorStop(1, k % 2 ? a1 : a2);
-      wc.strokeStyle = g; wc.globalAlpha = .22 - k * .035 + bass * .25; wc.lineWidth = 1.6 + bass * 2.5;
-      wc.beginPath();
-      for (let x = 0; x <= w; x += 8){
-        const y = y0 + Math.sin(x * freq + t * sp + k) * amp + Math.sin(x * freq * 2.3 - t * sp * 1.4) * amp * .35;
-        x ? wc.lineTo(x, y) : wc.moveTo(x, y);
-      }
-      wc.stroke();
-    }
-    wc.globalAlpha = 1; wc.globalCompositeOperation = "source-over";
-  }
-
-  // Anillo alrededor del disco
-  const S = R.width, c = S / 2, r0 = S * .35;
-  rc.clearRect(0, 0, S, S);
-  const bars = 72;
-  rc.lineCap = "round";
-  for (let i = 0; i < bars; i++){
-    const v = spec[Math.floor((i < bars / 2 ? i : bars - i) * 1.4) + 1] / 255;
-    const len = 4 + v * S * .1, ang = i / bars * Math.PI * 2 - Math.PI / 2 + t * .05;
-    rc.strokeStyle = i % 2 ? a2 : a1; rc.globalAlpha = .35 + v * .65; rc.lineWidth = 3.2;
-    rc.beginPath();
-    rc.moveTo(c + Math.cos(ang) * r0, c + Math.sin(ang) * r0);
-    rc.lineTo(c + Math.cos(ang) * (r0 + len), c + Math.sin(ang) * (r0 + len));
-    rc.stroke();
-  }
-  rc.globalAlpha = .18 + bass * .5;
-  const gl = rc.createRadialGradient(c, c, r0 * .9, c, c, r0 * 1.45);
-  gl.addColorStop(0, a1); gl.addColorStop(1, "transparent");
-  rc.fillStyle = gl; rc.beginPath(); rc.arc(c, c, r0 * 1.45, 0, Math.PI * 2); rc.fill();
-  rc.globalAlpha = 1;
-
-  requestAnimationFrame(frame);
-}
-
 st = pickStation();
 const live = liveNow(); K = live.k;
 texts();
 load(live.off, false);
-requestAnimationFrame(frame);
 })();
