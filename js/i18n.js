@@ -2,7 +2,7 @@
 window.I18N = {
   ru: {
     htmlLang: "ru", brand: "Волны любви", title: "Волны любви", author: "Роберт Фадер",
-    navStory: "История", navNovels: "Романы", navMusic: "Музыка", navChars: "Герои", navGallery: "Галерея",
+    navStory: "История", navNovels: "Романы", navMusic: "Музыка", navChars: "Герои", navGallery: "Галерея", navRadio: "Радио",
     heroEyebrow: "Официальная страница романа",
     heroTag: "Один взгляд в маленьком кафе Синеи — и время замирает. Из рисунка выходит лис, а любовь становится светом, который меняет город.",
     ctaRead: "Читать романы", ctaListen: "Слушать музыку",
@@ -31,7 +31,7 @@ window.I18N = {
   },
   es: {
     htmlLang: "es", brand: "Ondas de amor", title: "Ondas de amor", author: "Roberto Fader",
-    navStory: "Historia", navNovels: "Novelas", navMusic: "Música", navChars: "Personajes", navGallery: "Galería",
+    navStory: "Historia", navNovels: "Novelas", navMusic: "Música", navChars: "Personajes", navGallery: "Galería", navRadio: "Radio",
     heroEyebrow: "Página oficial de la novela",
     heroTag: "En un café chiquito de Sinea, un dibujo de un zorro cobra vida. Y el amor se vuelve una luz capaz de cambiar una ciudad entera.",
     ctaRead: "Leer la novela", ctaListen: "Escuchar la música",
@@ -60,7 +60,7 @@ window.I18N = {
   },
   it: {
     htmlLang: "it", brand: "Onde d'amore", title: "Onde d'amore", author: "Roberto Fader",
-    navStory: "Storia", navNovels: "Romanzi", navMusic: "Musica", navChars: "Personaggi", navGallery: "Galleria",
+    navStory: "Storia", navNovels: "Romanzi", navMusic: "Musica", navChars: "Personaggi", navGallery: "Galleria", navRadio: "Radio",
     heroEyebrow: "Sito ufficiale del romanzo",
     heroTag: "A Sinea tutto comincia in un piccolo caffè: uno sguardo, un disegno, una mano sopra un tavolo. E il tempo si ferma.",
     ctaRead: "Leggi i romanzi", ctaListen: "Ascolta la musica",

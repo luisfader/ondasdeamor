@@ -200,6 +200,7 @@ function render(){
   const others = ["ru","es","it"].filter(x => x !== lang);
   $("#twins").innerHTML = `<span>${esc(L.twinsLabel)}</span>` + others.map(x => `<button data-lang="${x}">${esc(T[x].title)} <small>(${esc(L.langName[x])})</small></button>`).join("");
   $("#footTitle").textContent = L.title;
+  $("#navRadio").href = "radio/#/" + lang;
   $("#footMusic").href = "https://luisfader.github.io/luisfadermusica/?lang=" + lang + L.musicSite;
   renderShelf(); discIdx = 0; renderDiscs(); renderDisc(); renderChars(); renderGallery();
   if (cur) setFx(fxOverride || cur.fx); else $("#fxName").textContent = "✦ " + L.fx.waves;
@@ -288,7 +289,7 @@ document.addEventListener("click", e => {
 });
 /* Menú */
 $("#burger").onclick = () => document.body.classList.toggle("menu-open");
-$$("#menu a, .cta a[href^='#'], [data-home]").forEach(a => a.addEventListener("click", e => {
+$$("#menu a[href^='#'], .cta a[href^='#'], [data-home]").forEach(a => a.addEventListener("click", e => {
   e.preventDefault(); document.body.classList.remove("menu-open");
   const id = a.getAttribute("href"); if (id === "#") scrollTo({top: 0, behavior: "smooth"}); else $(id).scrollIntoView({behavior: "smooth"});
 }));
