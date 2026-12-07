@@ -139,7 +139,9 @@ function renderLists(){
 
 /* Momento (en segundos de reloj) en que empezó la canción actual en la emisión.
    Sirve para que nadie pueda adelantar ni retroceder: el oyente siempre está en el punto en directo. */
-let trackStart = 0;
+let trackStart = 0, selfSeek = false;
+// Los saltos de posición que hace la propia radio (al entrar en directo) se marcan para no corregirlos otra vez
+function seekTo(t){ selfSeek = true; audio.currentTime = t; }
 const livePos = () => Date.now() / 1000 - trackStart;
 
 function load(off, play){
@@ -153,7 +155,7 @@ function load(off, play){
 // Volver a la emisión tal como suena ahora para todos
 function rejoin(){
   const l = liveNow();
-  if (l.k === K && audio.src){ trackStart = Date.now() / 1000 - l.off; if (audio.readyState > 0){ if (l.off < (audio.duration || 1e9) - 2) audio.currentTime = l.off; } else audio.dataset.off = l.off; start(); }
+  if (l.k === K && audio.src){ trackStart = Date.now() / 1000 - l.off; if (audio.readyState > 0){ if (Math.abs(audio.currentTime - l.off) > 2 && l.off < (audio.duration || 1e9) - 2) seekTo(l.off); } else audio.dataset.off = l.off; start(); }
   else { K = l.k; load(l.off, true); }
 }
 
@@ -185,7 +187,7 @@ function history_replace(h){ try { window.history.replaceState(null, "", h); } c
 /* Audio */
 audio.addEventListener("loadedmetadata", () => {
   const off = +audio.dataset.off || 0;
-  if (off && off < audio.duration - 8) audio.currentTime = off;
+  if (off && off < audio.duration - 8) seekTo(off);
   audio.dataset.off = 0;
 });
 audio.addEventListener("playing", () => { errors = 0; document.body.classList.remove("loading"); document.body.classList.add("playing"); $("#playTxt").textContent = T[st].pause; });
@@ -210,10 +212,13 @@ function toggle(){
   rejoin();
 }
 // Nada de adelantar o retroceder (barra del sistema, auriculares, pantalla de bloqueo…)
+// Solo se corrige un salto hecho por el oyente (desde el sistema o los auriculares), una vez y con margen amplio,
+// para no encadenar saltos que se oirían como cortes.
 audio.addEventListener("seeked", () => {
+  if (selfSeek){ selfSeek = false; return; }
   if (audio.paused) return;
   const want = livePos();
-  if (Math.abs(audio.currentTime - want) > 4 && want < (audio.duration || 1e9) - 1) audio.currentTime = want;
+  if (Math.abs(audio.currentTime - want) > 15 && want < (audio.duration || 1e9) - 2) seekTo(want);
 });
 audio.addEventListener("ratechange", () => { if (audio.playbackRate !== 1) audio.playbackRate = 1; });
 
