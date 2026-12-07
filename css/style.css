@@ -324,3 +324,6 @@ body.reader-open .mini{bottom:auto;top:66px;width:min(420px,calc(100% - 24px))}
   .r-tools .r-btn{min-width:32px;padding:0 5px}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+
+.menu a.nav-radio{color:var(--turq)}
+.menu a.nav-radio::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4d6d;margin-right:7px;vertical-align:middle;box-shadow:0 0 8px #ff4d6d}
