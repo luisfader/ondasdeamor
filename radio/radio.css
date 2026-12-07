@@ -85,7 +85,8 @@ body.playing .big,body.loading .big{opacity:0;pointer-events:none;transform:tran
 .disc-name{margin:0;font-size:12px;letter-spacing:.32em;text-transform:uppercase;color:var(--a1);font-weight:700}
 .track{font-family:var(--serif);font-weight:500;font-size:clamp(32px,4.6vw,54px);line-height:1.08;margin:.2em 0 .15em;min-height:1.1em}
 .chapter{font-family:var(--serif);font-style:italic;color:var(--muted);font-size:19px;margin:0 0 22px;min-height:1.4em}
-.bar{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:22px}
+.live-hint{margin:-10px 0 14px;font-size:13px;color:var(--muted)}
+.bar{pointer-events:none;display:flex;align-items:center;gap:12px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:22px}
 .line{flex:1;height:4px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden}
 .line i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--a1),var(--a2));border-radius:4px}
 .ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -96,7 +97,7 @@ body.playing .big,body.loading .big{opacity:0;pointer-events:none;transform:tran
 .btn.ghost:hover{background:rgba(255,255,255,.1)}
 .btn.round{width:48px;height:48px;padding:0}
 .btn .ico{width:0;height:0;border-left:11px solid currentColor;border-top:7px solid transparent;border-bottom:7px solid transparent}
-body.playing #play .ico{width:11px;height:14px;border:0;border-left:4px solid currentColor;border-right:4px solid currentColor}
+body.playing #play .ico{width:12px;height:12px;border:0;border-radius:2px;background:currentColor}
 .vol{display:flex;align-items:center;gap:8px;color:var(--muted);margin-left:auto}
 .vol input{width:110px;accent-color:var(--a1)}
 

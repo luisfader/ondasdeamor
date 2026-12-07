@@ -13,14 +13,14 @@ const LANGN = {ru: "Русский", it: "Italiano", es: "Español"};
 
 const T = {
   ru: {name: "Волны любви", site: "Волны любви", live: "В эфире", eyebrow: "Радио · 88.1", tag: "Песни Луиса Фадера к роману Роберта Фадера — на русском, итальянском и испанском. Без пауз, днём и ночью.", nowLang: "Сейчас звучит",
-    play: "Слушать", pause: "Пауза", upNext: "Далее в эфире", played: "Только что звучало", none: "Эфир только начался…", fromCh: "Из главы", lyrics: "Текст песни",
-    credits: "Музыка — Луис Фадер · Роман и иллюстрации — Роберт Фадер", back: "На сайт романа", noLy: "Текст не найден.", err: "Эта песня сейчас недоступна, включаем следующую…"},
+    play: "Слушать", pause: "Стоп", upNext: "Далее в эфире", played: "Только что звучало", none: "Эфир только начался…", fromCh: "Из главы", lyrics: "Текст песни",
+    credits: "Музыка — Луис Фадер · Роман и иллюстрации — Роберт Фадер", back: "На сайт романа", noLy: "Текст не найден.", err: "Эта песня сейчас недоступна, включаем следующую…", liveHint: "Это прямой эфир: все слушают одно и то же в одно и то же время."},
   it: {name: "Onde d'amore", site: "Onde d'amore", live: "In onda", eyebrow: "Radio · 88.1", tag: "Le canzoni di Luis Fader per il romanzo di Roberto Fader, in russo, italiano e spagnolo. Senza pause, giorno e notte.", nowLang: "Ora in onda",
-    play: "Ascolta", pause: "Pausa", upNext: "Prossimamente in onda", played: "Appena andato in onda", none: "La diretta è appena iniziata…", fromCh: "Dal capitolo", lyrics: "Testo",
-    credits: "Musica di Luis Fader · Romanzo e illustrazioni di Roberto Fader", back: "Al sito del romanzo", noLy: "Testo non trovato.", err: "Brano non disponibile, passiamo al prossimo…"},
+    play: "Ascolta", pause: "Stop", upNext: "Prossimamente in onda", played: "Appena andato in onda", none: "La diretta è appena iniziata…", fromCh: "Dal capitolo", lyrics: "Testo",
+    credits: "Musica di Luis Fader · Romanzo e illustrazioni di Roberto Fader", back: "Al sito del romanzo", noLy: "Testo non trovato.", err: "Brano non disponibile, passiamo al prossimo…", liveHint: "È una diretta: tutti ascoltano la stessa cosa nello stesso momento."},
   es: {name: "Ondas de amor", site: "Ondas de amor", live: "En directo", eyebrow: "Radio · 88.1", tag: "Las canciones de Luis Fader para la novela de Roberto Fader, en ruso, italiano y español. Sin pausa, de día y de noche.", nowLang: "Ahora suena",
-    play: "Escuchar", pause: "Pausa", upNext: "A continuación", played: "Acaba de sonar", none: "La emisión acaba de empezar…", fromCh: "Del capítulo", lyrics: "Letra",
-    credits: "Música de Luis Fader · Novela e ilustraciones de Roberto Fader", back: "Ir a la web de la novela", noLy: "No se encontró la letra.", err: "Esta canción no está disponible, pasamos a la siguiente…"}
+    play: "Escuchar", pause: "Detener", upNext: "A continuación", played: "Acaba de sonar", none: "La emisión acaba de empezar…", fromCh: "Del capítulo", lyrics: "Letra",
+    credits: "Música de Luis Fader · Novela e ilustraciones de Roberto Fader", back: "Ir a la web de la novela", noLy: "No se encontró la letra.", err: "Esta canción no está disponible, pasamos a la siguiente…", liveHint: "Es una emisión en directo: todos escuchan lo mismo al mismo tiempo."}
 };
 
 /* Ilustraciones de litmir para cada emisora */
@@ -137,12 +137,24 @@ function renderLists(){
   $("#history").innerHTML = h.length ? h.map(x => row(x, x.d || "")).join("") : `<li class="empty">${esc(L.none)}</li>`;
 }
 
+/* Momento (en segundos de reloj) en que empezó la canción actual en la emisión.
+   Sirve para que nadie pueda adelantar ni retroceder: el oyente siempre está en el punto en directo. */
+let trackStart = 0;
+const livePos = () => Date.now() / 1000 - trackStart;
+
 function load(off, play){
   const t = at(K);
   show(t);
+  trackStart = Date.now() / 1000 - off;
   audio.src = t.src;
-  audio.dataset.off = off > 3 && off < t.len - 8 ? off : 0;
+  audio.dataset.off = off > 1 && off < t.len - 5 ? off : 0;
   if (play) start();
+}
+// Volver a la emisión tal como suena ahora para todos
+function rejoin(){
+  const l = liveNow();
+  if (l.k === K && audio.src){ trackStart = Date.now() / 1000 - l.off; if (audio.readyState > 0){ if (l.off < (audio.duration || 1e9) - 2) audio.currentTime = l.off; } else audio.dataset.off = l.off; start(); }
+  else { K = l.k; load(l.off, true); }
 }
 
 function start(){
@@ -157,8 +169,10 @@ function start(){
 function advance(){
   const prev = at(K);
   history = [prev, ...history.filter(x => x !== prev)].slice(0, 4);
-  K++;
-  load(0, true);
+  // Se sigue el horario de la emisión; si este archivo terminó antes de lo previsto, entra la siguiente
+  const l = liveNow();
+  if (l.k > K){ K = l.k; load(l.off, true); }
+  else { K++; load(0, true); }
 }
 
 function setLang(next){
@@ -194,29 +208,32 @@ audio.addEventListener("timeupdate", () => {
 
 function toggle(){
   if (!audio.paused){ audio.pause(); return; }
-  // Al volver de una pausa larga, la emisora sigue en directo: se sintoniza de nuevo
-  if (started && audio.dataset.pausedAt && Date.now() - audio.dataset.pausedAt > 60000){ const l = liveNow(); K = l.k; load(l.off, true); return; }
-  start();
+  // Al volver a encender, la emisión no ha esperado: se entra en el punto que suena ahora
+  rejoin();
 }
-audio.addEventListener("pause", () => audio.dataset.pausedAt = Date.now());
+// Nada de adelantar o retroceder (barra del sistema, auriculares, pantalla de bloqueo…)
+audio.addEventListener("seeked", () => {
+  if (audio.paused) return;
+  const want = livePos();
+  if (Math.abs(audio.currentTime - want) > 4 && want < (audio.duration || 1e9) - 1) audio.currentTime = want;
+});
+audio.addEventListener("ratechange", () => { if (audio.playbackRate !== 1) audio.playbackRate = 1; });
 
 $("#play").onclick = toggle;
 $("#big").onclick = toggle;
-$("#next").onclick = () => { started = true; advance(); };
 $("#vol").oninput = e => { audio.volume = +e.target.value; localStorage.setItem("radioVol", e.target.value); };
 document.querySelectorAll(".langs button").forEach(b => b.onclick = () => { if (b.dataset.lang !== st) setLang(b.dataset.lang); });
 window.addEventListener("hashchange", () => { const h = (location.hash.match(/^#\/(ru|it|es)/) || [])[1]; if (h && h !== st) setLang(h); });
 document.addEventListener("keydown", e => {
   if (e.target.matches("input,textarea")) return;
   if (e.code === "Space"){ e.preventDefault(); toggle(); }
-  else if (e.key === "ArrowRight") advance();
   else if (e.key === "Escape") $("#lyrics").hidden = true;
 });
 if ("mediaSession" in navigator){
   try {
     navigator.mediaSession.setActionHandler("play", toggle);
     navigator.mediaSession.setActionHandler("pause", toggle);
-    navigator.mediaSession.setActionHandler("nexttrack", advance);
+    for (const a of ["nexttrack", "previoustrack", "seekto", "seekforward", "seekbackward"]) try { navigator.mediaSession.setActionHandler(a, null); } catch(e){}
   } catch(e){}
 }
 setInterval(() => { if (!audio.paused) renderLists(); }, 30000);
