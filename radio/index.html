@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Радио «Волны любви» · Radio Onde d'amore · Radio Ondas de amor</title>
-<meta name="description" content="Радио «Волны любви» · Radio «Onde d'amore» · Radio «Ondas de amor»: la música de Luis Fader para las novelas de Roberto Fader, sin pausa, en ruso, italiano y español.">
+<meta name="description" content="Радио «Волны любви» · Radio «Onde d'amore» · Radio «Ondas de amor»: la música de Luis Fader para las novelas de Roberto Fader, sin pausa: una sola emisora con las canciones en ruso, italiano y español.">
 <meta name="theme-color" content="#0b0820">
 <link rel="canonical" href="https://luisfader.github.io/ondasdeamor/radio/">
 <meta property="og:type" content="website">
@@ -28,7 +28,10 @@
 
 <header class="top">
   <a class="brand" id="home" href="../"><img src="../img/app/icon-192.png" alt=""><span data-t="site"></span></a>
-  <div class="onair" id="onair"><i></i><span data-t="live"></span></div>
+  <div class="right">
+    <div class="langs" role="group" aria-label="Язык · Lingua · Idioma"><button data-lang="ru">RU</button><button data-lang="it">IT</button><button data-lang="es">ES</button></div>
+    <div class="onair" id="onair"><i></i><span data-t="live"></span></div>
+  </div>
 </header>
 
 <main class="stage">
@@ -36,14 +39,15 @@
   <h1 class="title" id="title"></h1>
   <p class="tag" data-t="tag"></p>
 
-  <nav class="tuner" id="tuner" aria-label="Stations">
+  <div class="tuner" id="tuner">
     <div class="scale" aria-hidden="true"><span class="needle" id="needle"></span></div>
     <div class="stations">
-      <button data-st="ru"><b>88.1</b><span>Волны любви</span></button>
-      <button data-st="it"><b>94.7</b><span>Onde d'amore</span></button>
-      <button data-st="es"><b>101.3</b><span>Ondas de amor</span></button>
+      <span data-st="ru" lang="ru">Волны любви</span>
+      <span data-st="it" lang="it">Onde d'amore</span>
+      <span data-st="es" lang="es">Ondas de amor</span>
     </div>
-  </nav>
+    <p class="now-lang" id="nowLang"></p>
+  </div>
 
   <section class="player">
     <div class="disc-wrap">
