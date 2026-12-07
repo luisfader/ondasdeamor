@@ -327,7 +327,7 @@ function openBook(n){
         <a class="btn ghost" href="${LIT}#/${n.slug}" target="_blank" rel="noopener">${esc(L.onLit)} ↗</a>
       </div>
       <div class="h4">${esc(L.toc)}</div>
-      <ol class="chlist">${n.chapters.map((c, i) => `<li><a href="#/${lang}/leer/${n.slug}/${i + 1}"${readTo.includes(i + 1) ? ' class="read"' : ""}>${esc(c[1])}</a></li>`).join("")}</ol>
+      <ol class="chlist">${n.chapters.map((c, i) => `<li><a href="#/${lang}/leer/${n.slug}/${i + 1}"${readTo.includes(i + 1) ? ' class="read"' : ""}>${esc(c[1])}${n.au && n.au[c[0]] ? ` <span class="au" title="${esc(L.audiobook)}">🎧</span>` : ""}</a></li>`).join("")}</ol>
     </div>`;
   $("#bookModal").hidden = false; document.body.classList.add("locked"); $("#book").scrollTop = 0;
 }
@@ -364,16 +364,22 @@ async function openReader(n, k){
   $("#rBook").textContent = n.title; $("#rChap").textContent = `${L.chapter} ${k} · ${n.chapters[k - 1][1]}`;
   $("#rBody").innerHTML = `<div class="r-loading">${esc(L.loading)}</div>`; $("#rNav").innerHTML = ""; $("#rScroll").scrollTop = 0;
   store.set("oa-prog-" + n.slug, k); const rd = store.get("oa-read-" + n.slug, []); if (!rd.includes(k)){ rd.push(k); store.set("oa-read-" + n.slug, rd); }
-  // canción del capítulo
-  const file = n.chapters[k - 1][0], st = n.st.find(s => s.ch.includes(file));
+  // canción del capítulo y audionovela (n.au: {"01.md": "audio/audioroman/…/01.mp3"})
+  const file = n.chapters[k - 1][0], st = n.st.find(s => s.ch.includes(file)), au = n.au && n.au[file];
+  const btns = [];
+  if (au){
+    const ab = {t: `${L.chapter} ${k} · ${n.chapters[k - 1][1]}`, src: au, s: "", disc: `${L.audiobook} · ${n.title}`, cover: n.cover, fx: "waves", m: "A", v: "t"};
+    btns.push([ab, `🎧 ${L.listenChapter}`]);
+  }
   if (st){
     const match = (MUSIC[lang] || []).flatMap(d => d.tracks).find(t => t.t.toLowerCase() === st.t.toLowerCase());
     const track = match || {t: st.t, src: st.src, d: st.d, s: n.title, disc: n.title, cover: n.cover, fx: "waves", m: "A", v: "i"};
     if (!match) assignFx([track]);
-    $("#rSong").hidden = false;
-    $("#rSong").innerHTML = `<button><span class="ctl"><span class="ico-play"></span></span><span><b>♫ ${esc(L.playChapterSong)}</b><br>${esc(track.t)}</span></button>`;
-    $("#rSong button").onclick = () => play([track], 0);
-  } else $("#rSong").hidden = true;
+    btns.push([track, `♫ ${L.playChapterSong}`]);
+  }
+  $("#rSong").hidden = !btns.length;
+  $("#rSong").innerHTML = btns.map(([t, lbl]) => `<button><span class="ctl"><span class="ico-play"></span></span><span><b>${esc(lbl)}</b><br>${esc(t.t)}</span></button>`).join("");
+  $$("#rSong button").forEach((el, i) => el.onclick = () => play([btns[i][0]], 0));
   try {
     const res = await fetch(`${LIT}novels/${n.slug}/${file}`); if (!res.ok) throw 0;
     const txt = await res.text(); if (rNovel !== n || rN !== k) return;
